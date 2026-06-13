@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="description" content="注音小學堂 - 快樂學注音，輕鬆會拼音！" />
+  <meta name="theme-color" content="#FF6B9D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="注音小學堂" />
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- 字型 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <title>📚 注音小學堂</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="light">
+
+  <!-- ==================== 彩帶動畫容器 ==================== -->
+  <div id="confetti-container" class="confetti-container" aria-hidden="true"></div>
+
+  <!-- ==================== 星星獎勵動畫容器 ==================== -->
+  <div id="star-container" class="star-container" aria-hidden="true"></div>
+
+  <!-- ==================== 頂部導覽列 ==================== -->
+  <header class="top-bar" id="topBar">
+    <button class="back-btn" id="backBtn" onclick="App.goBack()" aria-label="返回" style="display:none">
+      ◀ 返回
+    </button>
+    <div class="top-title" id="topTitle">📚 注音小學堂</div>
+    <div class="top-right">
+      <button class="icon-btn dark-toggle" onclick="App.toggleDark()" title="深色模式" aria-label="切換深色模式">🌙</button>
+      <div class="score-badge" id="scoreDisplay">⭐ <span id="totalScore">0</span></div>
+    </div>
+  </header>
+
+  <!-- ==================== 主要內容區域 ==================== -->
+  <main id="appRoot">
+
+    <!-- ====== 首頁 ====== -->
+    <section id="page-home" class="page active">
+      <div class="home-hero">
+        <div class="hero-cloud cloud1" aria-hidden="true">☁️</div>
+        <div class="hero-cloud cloud2" aria-hidden="true">☁️</div>
+        <div class="hero-sun" aria-hidden="true">☀️</div>
+        <div class="hero-title">
+          <div class="main-logo">📚</div>
+          <h1 class="brand-name">注音小學堂</h1>
+          <p class="brand-sub">快樂學注音，輕鬆會拼音！</p>
+        </div>
+        <div class="hero-characters" aria-hidden="true">
+          <span class="char-bounce">🐼</span>
+          <span class="char-bounce delay1">🦊</span>
+          <span class="char-bounce delay2">🐰</span>
+        </div>
+      </div>
+
+      <nav class="home-menu" aria-label="主選單">
+        <button class="menu-card card-learn" onclick="App.navigate('learn')" aria-label="學注音">
+          <div class="card-icon">🎵</div>
+          <div class="card-label">學注音</div>
+          <div class="card-sub">認識37個注音</div>
+        </button>
+        <button class="menu-card card-combine" onclick="App.navigate('combine')" aria-label="拼音練習">
+          <div class="card-icon">🔤</div>
+          <div class="card-label">拼音練習</div>
+          <div class="card-sub">三拼音互動練習</div>
+        </button>
+        <button class="menu-card card-ai" onclick="App.navigate('ai-combo')" aria-label="AI拼音機">
+          <div class="card-icon">🤖</div>
+          <div class="card-label">AI拼音機</div>
+          <div class="card-sub">自由組合發音</div>
+        </button>
+        <button class="menu-card card-game" onclick="App.navigate('games')" aria-label="玩遊戲">
+          <div class="card-icon">🎮</div>
+          <div class="card-label">玩遊戲</div>
+          <div class="card-sub">配對、翻牌、選擇題</div>
+        </button>
+        <button class="menu-card card-quest" onclick="App.navigate('quest')" aria-label="闖關模式">
+          <div class="card-icon">🏆</div>
+          <div class="card-label">闖關模式</div>
+          <div class="card-sub">六關挑戰</div>
+        </button>
+        <button class="menu-card card-parent" onclick="App.navigate('parent')" aria-label="家長專區">
+          <div class="card-icon">👨‍👩‍👧</div>
+          <div class="card-label">家長專區</div>
+          <div class="card-sub">學習報告</div>
+        </button>
+      </nav>
+
+      <!-- 每日登入獎勵 -->
+      <div id="daily-bonus-banner" class="daily-banner" style="display:none">
+        <span>🎁 今日登入獎勵：+20分！</span>
+        <button onclick="document.getElementById('daily-bonus-banner').style.display='none'">✕</button>
+      </div>
+
+      <!-- 徽章展示 -->
+      <div class="badge-strip">
+        <div class="badge-strip-title">我的成就</div>
+        <div id="badge-display" class="badge-row"></div>
+      </div>
+    </section>
+
+    <!-- ====== 學注音頁面 ====== -->
+    <section id="page-learn" class="page">
+      <div class="page-header">
+        <h2>🎵 學注音</h2>
+        <p>點擊注音符號，聽發音！</p>
+      </div>
+
+      <!-- 分類標籤 -->
+      <div class="tab-bar" role="tablist">
+        <button class="tab-btn active" role="tab" onclick="Learn.showCategory('all', this)">全部</button>
+        <button class="tab-btn" role="tab" onclick="Learn.showCategory('consonant', this)">聲母</button>
+        <button class="tab-btn" role="tab" onclick="Learn.showCategory('medial', this)">介音</button>
+        <button class="tab-btn" role="tab" onclick="Learn.showCategory('vowel', this)">韻母</button>
+      </div>
+
+      <!-- 注音符號格子 -->
+      <div id="zhuyin-grid" class="zhuyin-grid" role="list"></div>
+
+      <!-- 注音詳細彈窗 -->
+      <div id="zhuyin-modal" class="modal-overlay" onclick="Learn.closeModal(event)" role="dialog" aria-modal="true" aria-labelledby="modal-char" style="display:none">
+        <div class="modal-box" onclick="event.stopPropagation()">
+          <button class="modal-close" onclick="Learn.closeModal()" aria-label="關閉">✕</button>
+          <div class="modal-char-big" id="modal-char"></div>
+          <div class="modal-name" id="modal-name"></div>
+          <div class="modal-category-badge" id="modal-cat"></div>
+          <div class="modal-tip" id="modal-tip"></div>
+          <div class="modal-mouth" id="modal-mouth"></div>
+          <div class="modal-examples" id="modal-examples"></div>
+          <button class="play-btn" onclick="Learn.playCurrentSound()" aria-label="播放發音">
+            🔊 播放發音
+          </button>
+          <!-- 描紅練習 -->
+          <div class="tracing-section">
+            <div class="tracing-title">✏️ 描紅練習</div>
+            <div class="tracing-canvas-wrap">
+              <canvas id="tracing-canvas" width="200" height="200" aria-label="描紅練習畫布"></canvas>
+              <div class="tracing-bg" id="tracing-bg"></div>
+            </div>
+            <div class="tracing-btns">
+              <button onclick="Tracing.clear()" class="tracing-btn">清除</button>
+              <button onclick="Tracing.checkScore()" class="tracing-btn primary">評分 ⭐</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== 結合韻 / 三拼音頁面 ====== -->
+    <section id="page-combine" class="page">
+      <div class="page-header">
+        <h2>🔤 拼音練習</h2>
+        <p>學習結合韻與三拼音</p>
+      </div>
+      <div class="tab-bar" role="tablist">
+        <button class="tab-btn active" role="tab" onclick="Combine.showTab('rhyme', this)">結合韻</button>
+        <button class="tab-btn" role="tab" onclick="Combine.showTab('triple', this)">三拼音</button>
+      </div>
+
+      <!-- 結合韻區 -->
+      <div id="rhyme-section">
+        <div class="rhyme-grid" id="rhyme-grid"></div>
+      </div>
+
+      <!-- 三拼音互動器 -->
+      <div id="triple-section" style="display:none">
+        <div class="triple-player">
+          <div class="triple-demo" id="triple-demo">
+            <div class="triple-step" id="step-c">ㄅ</div>
+            <div class="triple-plus">+</div>
+            <div class="triple-step" id="step-m">ㄧ</div>
+            <div class="triple-plus">+</div>
+            <div class="triple-step" id="step-v">ㄢ</div>
+          </div>
+          <button class="play-big-btn" onclick="Combine.playTriple()" aria-label="播放三拼音">
+            ▶ 播放拼讀
+          </button>
+          <div class="triple-anim-box" id="triple-anim" aria-live="polite"></div>
+        </div>
+
+        <div class="triple-selector">
+          <div class="sel-group">
+            <div class="sel-label">聲母</div>
+            <div class="sel-scroll" id="sel-consonant"></div>
+          </div>
+          <div class="sel-group">
+            <div class="sel-label">介音</div>
+            <div class="sel-scroll" id="sel-medial"></div>
+          </div>
+          <div class="sel-group">
+            <div class="sel-label">韻母</div>
+            <div class="sel-scroll" id="sel-vowel"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== AI 拼音組合機 ====== -->
+    <section id="page-ai-combo" class="page">
+      <div class="page-header">
+        <h2>🤖 AI 拼音機</h2>
+        <p>選音組合，自動拼讀！</p>
+      </div>
+
+      <div class="ai-machine">
+        <div class="machine-body">
+          <!-- 選擇區 -->
+          <div class="machine-selectors">
+            <div class="machine-slot">
+              <div class="slot-label">聲母</div>
+              <div class="slot-scroll" id="ai-consonant-scroll"></div>
+            </div>
+            <div class="machine-plus">＋</div>
+            <div class="machine-slot">
+              <div class="slot-label">介音</div>
+              <div class="slot-scroll" id="ai-medial-scroll"></div>
+            </div>
+            <div class="machine-plus">＋</div>
+            <div class="machine-slot">
+              <div class="slot-label">韻母</div>
+              <div class="slot-scroll" id="ai-vowel-scroll"></div>
+            </div>
+          </div>
+
+          <!-- 結果顯示 -->
+          <div class="machine-result" id="ai-result">
+            <div class="result-zhuyin" id="ai-zhuyin">—</div>
+            <div class="result-char" id="ai-char">請選擇</div>
+            <div class="result-emoji" id="ai-emoji"></div>
+          </div>
+
+          <button class="machine-play-btn" onclick="AiCombo.generate()" aria-label="拼讀">
+            🔊 拼讀！
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== 遊戲頁面 ====== -->
+    <section id="page-games" class="page">
+      <div class="page-header">
+        <h2>🎮 遊戲練習</h2>
+        <p>邊玩邊學，超有趣！</p>
+      </div>
+
+      <div id="game-menu" class="game-menu">
+        <button class="game-card" onclick="Games.start('match')" aria-label="配對遊戲">
+          <div class="gc-icon">🎯</div>
+          <div class="gc-name">配對遊戲</div>
+          <div class="gc-desc">拖曳注音配詞語</div>
+          <div class="gc-score">最高：<span id="best-match">0</span>分</div>
+        </button>
+        <button class="game-card" onclick="Games.start('memory')" aria-label="記憶翻牌">
+          <div class="gc-icon">🃏</div>
+          <div class="gc-name">記憶翻牌</div>
+          <div class="gc-desc">翻出注音配圖片</div>
+          <div class="gc-score">最高：<span id="best-memory">0</span>分</div>
+        </button>
+        <button class="game-card" onclick="Games.start('quiz')" aria-label="選擇題">
+          <div class="gc-icon">📝</div>
+          <div class="gc-name">選擇題</div>
+          <div class="gc-desc">10題答題挑戰</div>
+          <div class="gc-score">最高：<span id="best-quiz">0</span>分</div>
+        </button>
+      </div>
+
+      <!-- 配對遊戲區 -->
+      <div id="game-match" class="game-area" style="display:none">
+        <div class="game-hud">
+          <span>⏱ <span id="match-time">60</span>s</span>
+          <span>⭐ <span id="match-score">0</span></span>
+          <button onclick="Games.end()" class="quit-btn">結束</button>
+        </div>
+        <div class="match-board" id="match-board"></div>
+      </div>
+
+      <!-- 翻牌遊戲區 -->
+      <div id="game-memory" class="game-area" style="display:none">
+        <div class="game-hud">
+          <span>🃏 翻牌：<span id="flip-count">0</span></span>
+          <span>✅ 配對：<span id="memory-matches">0</span>/8</span>
+          <button onclick="Games.end()" class="quit-btn">結束</button>
+        </div>
+        <div class="memory-board" id="memory-board"></div>
+      </div>
+
+      <!-- 選擇題區 -->
+      <div id="game-quiz" class="game-area" style="display:none">
+        <div class="game-hud">
+          <span>📝 第 <span id="quiz-num">1</span>/10 題</span>
+          <span>⭐ <span id="quiz-score">0</span></span>
+          <button onclick="Games.end()" class="quit-btn">結束</button>
+        </div>
+        <div class="quiz-box" id="quiz-box"></div>
+      </div>
+    </section>
+
+    <!-- ====== 闖關模式 ====== -->
+    <section id="page-quest" class="page">
+      <div class="page-header">
+        <h2>🏆 闖關模式</h2>
+        <p>六關挑戰，成為注音小勇士！</p>
+      </div>
+
+      <div id="quest-map" class="quest-map">
+        <!-- 關卡由 JS 動態產生 -->
+      </div>
+
+      <!-- 關卡題目區 -->
+      <div id="quest-stage" class="quest-stage" style="display:none">
+        <div class="quest-hud">
+          <div class="quest-stage-title" id="qs-title"></div>
+          <div>⭐ <span id="qs-score">0</span></div>
+          <button onclick="Quest.exitStage()" class="quit-btn">退出</button>
+        </div>
+        <div id="qs-progress-bar" class="qs-progress-bar"><div id="qs-progress-fill"></div></div>
+        <div id="quest-question-box" class="quest-q-box"></div>
+      </div>
+
+      <!-- 通關動畫 -->
+      <div id="quest-complete" class="quest-complete" style="display:none">
+        <div class="qc-inner">
+          <div class="qc-trophy">🏆</div>
+          <h2>注音小勇士！</h2>
+          <p id="qc-msg"></p>
+          <button onclick="Quest.restart()" class="play-btn">再挑戰一次</button>
+          <button onclick="App.navigate('home')" class="play-btn secondary">回首頁</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== 家長專區 ====== -->
+    <section id="page-parent" class="page">
+      <div class="page-header">
+        <h2>👨‍👩‍👧 家長專區</h2>
+        <p>了解孩子的學習狀況</p>
+      </div>
+
+      <div class="parent-grid">
+        <div class="stat-card">
+          <div class="stat-icon">⏱</div>
+          <div class="stat-val" id="stat-time">0 分鐘</div>
+          <div class="stat-label">今日學習時間</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-val" id="stat-practice">0 次</div>
+          <div class="stat-label">練習次數</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-val" id="stat-accuracy">0%</div>
+          <div class="stat-label">答對率</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏆</div>
+          <div class="stat-val" id="stat-quest">0/6</div>
+          <div class="stat-label">闖關進度</div>
+        </div>
+      </div>
+
+      <!-- 成就徽章 -->
+      <div class="parent-section">
+        <h3>🏅 已獲得成就</h3>
+        <div id="parent-badges" class="parent-badge-grid"></div>
+      </div>
+
+      <!-- 排行榜 -->
+      <div class="parent-section">
+        <h3>🥇 本機排行榜</h3>
+        <div id="leaderboard" class="leaderboard"></div>
+      </div>
+
+      <!-- 重置資料 -->
+      <div class="parent-section">
+        <button onclick="Parent.resetData()" class="reset-btn">🗑 清除學習資料</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 底部導覽列（手機用） ==================== -->
+  <nav class="bottom-nav" id="bottomNav" aria-label="底部導覽">
+    <button onclick="App.navigate('home')" class="bnav-btn active" data-page="home" aria-label="首頁">
+      <span>🏠</span><span>首頁</span>
+    </button>
+    <button onclick="App.navigate('learn')" class="bnav-btn" data-page="learn" aria-label="學注音">
+      <span>🎵</span><span>學習</span>
+    </button>
+    <button onclick="App.navigate('games')" class="bnav-btn" data-page="games" aria-label="遊戲">
+      <span>🎮</span><span>遊戲</span>
+    </button>
+    <button onclick="App.navigate('quest')" class="bnav-btn" data-page="quest" aria-label="闖關">
+      <span>🏆</span><span>闖關</span>
+    </button>
+    <button onclick="App.navigate('parent')" class="bnav-btn" data-page="parent" aria-label="家長">
+      <span>👨‍👩‍👧</span><span>家長</span>
+    </button>
+  </nav>
+
+  <!-- ==================== 音效提示 ==================== -->
+  <div id="toast" class="toast" role="alert" aria-live="assertive" style="display:none"></div>
+
+  <!-- ==================== JS 主程式 ==================== -->
+  <script src="script.js"></script>
+</body>
+</html>
